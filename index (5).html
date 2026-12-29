@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>哈利波特魔法學院警大分部 | Hogwarts CPU Branch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel (古典襯線) & Noto Serif/Sans TC (繁體中文) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        midnight: {
+                            950: '#0b1120',
+                            900: '#121c33',
+                            800: '#1b2845',
+                            700: '#26385e',
+                        },
+                        burgundy: {
+                            900: '#4a151e',
+                            800: '#6e232e',
+                            700: '#852d3a',
+                            600: '#a33b4a',
+                        },
+                        gold: {
+                            300: '#f0d88f',
+                            400: '#e6c675',
+                            500: '#d4af37',
+                            600: '#b59227',
+                        },
+                        parchment: {
+                            100: '#faf6ed',
+                            200: '#f5ebd6',
+                            300: '#e8d7b4',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Cinzel"', '"Noto Serif TC"', 'serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #121c33;
+            color: #f5ebd6;
+            font-family: 'Noto Sans TC', sans-serif;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(110, 35, 46, 0.18), transparent 40%),
+                radial-gradient(circle at 85% 20%, rgba(212, 175, 55, 0.10), transparent 35%);
+            background-attachment: fixed;
+        }
+        /* 溫暖羊皮紙與星光裝飾 */
+        .magic-card {
+            background: linear-gradient(145deg, rgba(27, 40, 69, 0.88), rgba(18, 28, 51, 0.94));
+            border: 1px solid rgba(212, 175, 55, 0.25);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .magic-card:hover {
+            border-color: rgba(230, 198, 117, 0.6);
+            box-shadow: 0 14px 35px -8px rgba(212, 175, 55, 0.15);
+        }
+        .gold-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+        /* 分類帽搖晃動畫 */
+        @keyframes hatThink {
+            0%, 100% { transform: rotate(-6deg) scale(1); }
+            50% { transform: rotate(6deg) scale(1.06); }
+        }
+        .animate-hat {
+            animation: hatThink 0.9s ease-in-out infinite;
+        }
+        /* 柔和發光 */
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.25); }
+            50% { box-shadow: 0 0 28px rgba(230, 198, 117, 0.55); }
+        }
+        .glow-gold {
+            animation: softGlow 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-midnight-950">
+
+    <!-- 提示訊息框 (替代 alert) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-4 opacity-0">
+        <div class="bg-midnight-800 border border-gold-400 text-parchment-100 px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3">
+            <i data-lucide="sparkles" class="w-5 h-5 text-gold-400 shrink-0"></i>
+            <span id="toast-message" class="text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <!-- 1. 頂部導覽列 (Navigation Bar) -->
+    <header class="sticky top-0 z-40 bg-midnight-900/90 backdrop-blur-md border-b border-gold-500/25">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- 學院徽章與名稱 -->
+                <a href="#hero" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-burgundy-700 to-midnight-800 border-2 border-gold-400 flex items-center justify-center shadow-lg group-hover:scale-105 transition">
+                        <i data-lucide="shield" class="w-6 h-6 text-gold-300"></i>
+                    </div>
+                    <div>
+                        <div class="font-serif font-bold text-base sm:text-lg text-parchment-100 tracking-wide group-hover:text-gold-300 transition">
+                            哈利波特魔法學院警大分部
+                        </div>
+                        <div class="font-display text-[10px] sm:text-xs text-gold-400/90 tracking-widest uppercase">
+                            Hogwarts • CPU Branch
+                        </div>
+                    </div>
+                </a>
+
+                <!-- 桌機版選單 -->
+                <nav class="hidden xl:flex items-center gap-6 text-sm font-medium text-parchment-200">
+                    <a href="#hero" class="hover:text-gold-300 transition">學院簡介</a>
+                    <a href="#departments" class="hover:text-gold-300 transition">科系與課程</a>
+                    <a href="#sorting-hat" class="hover:text-gold-300 transition">分類帽儀式</a>
+                    <a href="#student-portal" class="hover:text-gold-300 transition">學員註冊與名錄</a>
+                    <a href="#campus-life" class="hover:text-gold-300 transition">魔法美食與環境</a>
+                    <a href="#creatures" class="hover:text-gold-300 transition">魔法生物圖鑑</a>
+                    <a href="#map-guide" class="hover:text-gold-300 transition">警大分部地圖</a>
+                </nav>
+
+                <!-- 手機版漢堡按鈕 -->
+                <button id="mobile-menu-btn" aria-label="開啟選單" class="xl:hidden p-2.5 rounded-lg text-parchment-200 hover:bg-midnight-800 hover:text-gold-300 border border-gold-500/30 transition">
+                    <i data-lucide="menu" id="menu-icon" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-midnight-900 border-b border-gold-500/30 px-4 pt-2 pb-5 space-y-1">
+            <a href="#hero" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">學院簡介</a>
+            <a href="#departments" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">科系與課程</a>
+            <a href="#sorting-hat" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">分類帽儀式</a>
+            <a href="#student-portal" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">學員註冊與名錄</a>
+            <a href="#campus-life" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">魔法美食與環境</a>
+            <a href="#creatures" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">魔法生物圖鑑</a>
+            <a href="#map-guide" class="mobile-link block px-4 py-3 rounded-lg text-parchment-100 hover:bg-midnight-800 hover:text-gold-300 transition">警大分部地圖</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. 首頁 Hero 區塊 -->
+        <section id="hero" class="relative overflow-hidden py-20 sm:py-28 lg:py-32">
+            <!-- 背景星芒裝飾 -->
+            <div class="absolute inset-0 pointer-events-none opacity-25">
+                <div class="absolute top-12 left-[10%] text-gold-300 text-2xl animate-pulse">✦</div>
+                <div class="absolute top-28 right-[15%] text-gold-400 text-xl animate-pulse" style="animation-delay: 0.7s;">✧</div>
+                <div class="absolute bottom-20 left-[22%] text-gold-300 text-lg animate-pulse" style="animation-delay: 1.2s;">✦</div>
+                <div class="absolute bottom-16 right-[10%] text-gold-400 text-3xl animate-pulse" style="animation-delay: 0.4s;">✧</div>
+            </div>
+
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-burgundy-800/80 border border-gold-400/50 text-gold-300 text-xs sm:text-sm font-medium mb-6 shadow-md">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>誠正與魔力的神聖殿堂 • 龜山樹人路 56 號</span>
+                </div>
+
+                <h1 class="font-serif font-black text-3xl sm:text-5xl lg:text-6xl text-parchment-100 leading-tight mb-6 drop-shadow-lg">
+                    歡迎來到<br class="sm:hidden">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-parchment-200">
+                        哈利波特魔法學院警大分部
+                    </span>
+                </h1>
+
+                <p class="font-display text-gold-400/90 text-xs sm:text-sm tracking-[0.2em] uppercase mb-8">
+                    Hogwarts School of Witchcraft and Wizardry — CPU Branch
+                </p>
+
+                <p class="max-w-2xl mx-auto text-parchment-200/90 text-base sm:text-lg leading-relaxed mb-10">
+                    在這裡，中央警察大學「誠」字校訓與霍格華茲的古老魔法交匯。我們培養兼具正義信念、溫暖情懷與卓越魔力的未來正氣師與魔法執法者。無論你擅長鑑識推理、法規守護、災害救援還是奇獸協作，這裡都有屬於你的一盞溫暖爐火。
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#sorting-hat" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-burgundy-700 to-burgundy-800 hover:from-burgundy-600 hover:to-burgundy-700 border border-gold-400/70 text-parchment-100 font-bold text-base shadow-xl glow-gold transition">
+                        <span class="text-xl">🧙‍♂️</span>
+                        開始分類帽儀式
+                    </a>
+                    <a href="#student-portal" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-midnight-800/90 hover:bg-midnight-700 border border-gold-400/50 text-gold-300 font-bold text-base shadow-lg transition">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                        建立學員檔案
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider max-w-5xl mx-auto"></div>
+
+        <!-- 3. 學院科系與課程安排 (Departments & Curriculum) -->
+        <section id="departments" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-gold-400 font-display text-xs tracking-widest uppercase">Departments & Curriculum</span>
+                <h2 class="font-serif font-bold text-3xl sm:text-4xl text-parchment-100 mt-2 mb-4">學院四大科系與課程安排</h2>
+                <p class="text-parchment-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                    四大科系皆由經驗豐富且溫暖帥氣的教官親自帶領，結合警政實務與魔法奧秘，打造最紮實的培育計畫。
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8" id="departments-grid">
+                <!-- 由 JS 動態渲染四大科系 -->
+            </div>
+        </section>
+
+        <!-- 4. 互動式分類帽分系儀式 (Sorting Hat Ceremony) -->
+        <section id="sorting-hat" class="py-20 px-4 sm:px-6 bg-midnight-950/60 border-y border-gold-500/20">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-10">
+                    <span class="text-gold-400 font-display text-xs tracking-widest uppercase">Sorting Hat Ceremony</span>
+                    <h2 class="font-serif font-bold text-3xl sm:text-4xl text-parchment-100 mt-2 mb-3">分類帽分系儀式</h2>
+                    <p class="text-parchment-200/80 text-sm sm:text-base">靜下心來回答三個問題，讓警大分部的古老分類帽聽見你內心真正的聲音。</p>
+                </div>
+
+                <div class="magic-card rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+                    <!-- 初始歡迎狀態 -->
+                    <div id="quiz-start" class="text-center py-6">
+                        <div class="text-7xl mb-5 inline-block select-none filter drop-shadow-lg">🧙</div>
+                        <h3 class="font-serif font-bold text-xl sm:text-2xl text-gold-300 mb-3">準備好戴上分類帽了嗎？</h3>
+                        <p class="text-parchment-200/85 text-sm sm:text-base mb-8 max-w-md mx-auto leading-relaxed">
+                            「別害怕，孩子。我見過無數懷抱正義之心的年輕靈魂。讓我看看，哪個科系最能讓你的光芒綻放……」
+                        </p>
+                        <button onclick="startSortingQuiz()" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-midnight-950 font-bold shadow-lg transition transform hover:-translate-y-0.5">
+                            戴上分類帽 • 開始測驗
+                        </button>
+                    </div>
+
+                    <!-- 問題進行中 -->
+                    <div id="quiz-body" class="hidden">
+                        <div class="flex items-center justify-between text-xs text-gold-400 font-medium mb-3">
+                            <span id="quiz-step-label">第 1 題 / 共 3 題</span>
+                            <span class="tracking-wider">HOGWARTS CPU</span>
+                        </div>
+                        <div class="w-full h-2 bg-midnight-900 rounded-full overflow-hidden mb-6 border border-gold-500/20">
+                            <div id="quiz-progress" class="h-full bg-gradient-to-r from-burgundy-600 to-gold-400 transition-all duration-500" style="width: 33%;"></div>
+                        </div>
+                        <h3 id="quiz-question" class="font-serif font-bold text-xl sm:text-2xl text-parchment-100 mb-6 leading-snug"></h3>
+                        <div id="quiz-options" class="space-y-3"></div>
+                    </div>
+
+                    <!-- 思考中動畫 -->
+                    <div id="quiz-thinking" class="hidden text-center py-12">
+                        <div class="text-7xl mb-6 inline-block animate-hat">🧙</div>
+                        <h3 class="font-serif font-bold text-2xl text-gold-300 mb-2">分類帽思考中...</h3>
+                        <p id="thinking-text" class="text-parchment-200/80 text-sm animate-pulse">「嗯……非常有趣，勇氣與智慧並存……」</p>
+                    </div>
+
+                    <!-- 結果揭曉 -->
+                    <div id="quiz-result" class="hidden text-center py-4">
+                        <div class="text-xs font-display tracking-widest text-gold-400 uppercase mb-2">The Sorting Hat Speaks</div>
+                        <div id="result-badge" class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center border-2 border-gold-400 shadow-xl mb-4"></div>
+                        <h3 class="font-serif font-bold text-2xl sm:text-3xl text-parchment-100 mb-2" id="result-dept-name"></h3>
+                        <p class="text-gold-300 text-sm font-medium mb-4" id="result-instructor"></p>
+                        <div class="bg-midnight-900/80 border border-gold-500/30 rounded-xl p-5 mb-7 max-w-lg mx-auto">
+                            <p id="result-message" class="text-parchment-200 text-sm sm:text-base leading-relaxed italic"></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                            <button onclick="applyResultToForm()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-burgundy-700 to-burgundy-800 hover:from-burgundy-600 hover:to-burgundy-700 border border-gold-400 text-parchment-100 font-bold shadow-lg transition flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+                                一鍵帶入學員註冊表單
+                            </button>
+                            <button onclick="startSortingQuiz()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-midnight-800 hover:bg-midnight-700 border border-gold-500/40 text-parchment-200 text-sm font-medium transition">
+                                重新測試
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 個人資料填寫、頭貼創造與全體學員名錄 -->
+        <section id="student-portal" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-gold-400 font-display text-xs tracking-widest uppercase">Student Portal & Directory</span>
+                <h2 class="font-serif font-bold text-3xl sm:text-4xl text-parchment-100 mt-2 mb-4">學員註冊、個人頭貼與全體名錄</h2>
+                <p class="text-parchment-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                    創造你專屬的魔法頭貼並使用帥氣英文名報到！註冊後將立即出現在下方名錄，讓所有人看見你分到的科系。
+                </p>
+            </div>
+
+            <!-- 註冊表單 + 頭貼創造器 -->
+            <div class="magic-card rounded-2xl p-6 sm:p-8 lg:p-10 mb-14">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+                    
+                    <!-- 左側：個人頭貼即時預覽與選擇 -->
+                    <div class="lg:col-span-5 flex flex-col items-center">
+                        <h3 class="font-serif font-bold text-lg text-gold-300 mb-5 flex items-center gap-2">
+                            <i data-lucide="palette" class="w-5 h-5"></i> 個人頭貼創造器
+                        </h3>
+
+                        <!-- 預覽框 -->
+                        <div id="avatar-preview-frame" class="w-36 h-36 sm:w-40 sm:h-40 rounded-full flex items-center justify-center text-6xl sm:text-7xl shadow-2xl border-4 border-gold-400 bg-midnight-800 transition-all duration-300 mb-3 select-none">
+                            🧙‍♂️
+                        </div>
+                        <div id="avatar-preview-label" class="text-sm text-parchment-200 font-medium mb-6">男巫 (Male Wizard)</div>
+
+                        <!-- 頭貼類型選擇 (男巫、女巫、9種魔法生物) -->
+                        <div class="w-full mb-5">
+                            <label class="block text-xs font-medium text-gold-400 mb-2">選擇頭貼角色或可愛魔法生物（共 11 款）</label>
+                            <div id="avatar-options" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-4 gap-2">
+                                <!-- 由 JS 渲染 -->
+                            </div>
+                        </div>
+
+                        <!-- 背景色與邊框選擇 -->
+                        <div class="w-full grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-gold-400 mb-2">頭貼背景色</label>
+                                <div class="flex items-center gap-2" id="bg-color-options">
+                                    <!-- 由 JS 渲染 -->
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gold-400 mb-2">邊框風格</label>
+                                <select id="avatar-border-style" onchange="updateAvatarPreview()" class="w-full bg-midnight-900 border border-gold-500/40 rounded-lg px-2.5 py-2 text-xs text-parchment-100 focus:outline-none focus:border-gold-400">
+                                    <option value="solid">經典暖金實線</option>
+                                    <option value="double">榮譽雙層金框</option>
+                                    <option value="dashed">星光魔法虛線</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：資料填寫表單 -->
+                    <div class="lg:col-span-7 flex flex-col justify-center">
+                        <h3 class="font-serif font-bold text-lg text-gold-300 mb-5 flex items-center gap-2">
+                            <i data-lucide="scroll-text" class="w-5 h-5"></i> 填寫學員基本資料
+                        </h3>
+
+                        <form id="student-form" class="space-y-5" onsubmit="registerStudent(event)">
+                            <!-- 英文名字 + 隨機生成按鈕 -->
+                            <div>
+                                <label for="student-name" class="block text-sm font-medium text-parchment-100 mb-1.5">
+                                    學員英文名字 <span class="text-burgundy-600">*</span>
+                                    <span class="text-xs text-parchment-200/60 ml-1">（請使用英美劇帥氣英文名，勿填中文）</span>
+                                </label>
+                                <div class="flex flex-col sm:flex-row gap-2.5">
+                                    <input type="text" id="student-name" required placeholder="例如：Sebastian Vance"
+                                        class="flex-1 bg-midnight-900 border border-gold-500/40 rounded-xl px-4 py-3 text-parchment-100 placeholder-parchment-200/40 focus:outline-none focus:border-gold-400 transition">
+                                    <button type="button" onclick="generateCoolEnglishName()" class="px-4 py-3 rounded-xl bg-midnight-800 hover:bg-midnight-700 border border-gold-400/60 text-gold-300 text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 transition">
+                                        <i data-lucide="dices" class="w-4 h-4"></i>
+                                        隨機生成英文名
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 選擇科系 -->
+                            <div>
+                                <label for="student-dept" class="block text-sm font-medium text-parchment-100 mb-1.5">
+                                    分屬科系 <span class="text-burgundy-600">*</span>
+                                </label>
+                                <select id="student-dept" required class="w-full bg-midnight-900 border border-gold-500/40 rounded-xl px-4 py-3 text-parchment-100 focus:outline-none focus:border-gold-400 transition">
+                                    <option value="defense">黑魔法防禦與刑事鑑識系 (Defense & Forensic Magic)</option>
+                                    <option value="law">魔法法規與行政執法系 (Magical Law & Administration)</option>
+                                    <option value="rescue">幻影移行與消防救災系 (Apparition & Disaster Rescue)</option>
+                                    <option value="beasts">奇獸偵蒐與情報通訊系 (Magical Beasts & Intelligence)</option>
+                                </select>
+                            </div>
+
+                            <!-- 魔法座右銘 / 簡介 -->
+                            <div>
+                                <label for="student-motto" class="block text-sm font-medium text-parchment-100 mb-1.5">
+                                    個人簡介 / 魔法座右銘
+                                </label>
+                                <textarea id="student-motto" rows="3" maxlength="100" placeholder="寫下你的信念或最喜歡的咒語吧..."
+                                    class="w-full bg-midnight-900 border border-gold-500/40 rounded-xl px-4 py-3 text-parchment-100 placeholder-parchment-200/40 focus:outline-none focus:border-gold-400 transition resize-none"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-burgundy-700 to-burgundy-800 hover:from-burgundy-600 hover:to-burgundy-700 border border-gold-400 text-parchment-100 font-bold text-base shadow-lg transition flex items-center justify-center gap-2">
+                                <i data-lucide="feather" class="w-5 h-5"></i>
+                                完成註冊並加入學院名錄
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 全體學員名錄 (Live Student Directory) -->
+            <div>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="font-serif font-bold text-2xl text-parchment-100 flex items-center gap-2">
+                            <i data-lucide="users" class="w-6 h-6 text-gold-400"></i>
+                            全體學員名錄
+                            <span id="student-count-badge" class="text-xs font-sans font-bold px-2.5 py-1 rounded-full bg-burgundy-800 border border-gold-400/50 text-gold-300">6 位</span>
+                        </h3>
+                    </div>
+
+                    <!-- 科系篩選按鈕 -->
+                    <div class="flex flex-wrap gap-2" id="directory-filters">
+                        <button onclick="filterDirectory('all')" data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-gold-500 text-midnight-950 transition">全部科系</button>
+                        <button onclick="filterDirectory('defense')" data-filter="defense" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-midnight-800 text-parchment-200 border border-gold-500/30 hover:border-gold-400 transition">防禦與鑑識</button>
+                        <button onclick="filterDirectory('law')" data-filter="law" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-midnight-800 text-parchment-200 border border-gold-500/30 hover:border-gold-400 transition">法規與行政</button>
+                        <button onclick="filterDirectory('rescue')" data-filter="rescue" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-midnight-800 text-parchment-200 border border-gold-500/30 hover:border-gold-400 transition">幻影與救災</button>
+                        <button onclick="filterDirectory('beasts')" data-filter="beasts" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-midnight-800 text-parchment-200 border border-gold-500/30 hover:border-gold-400 transition">奇獸與情報</button>
+                    </div>
+                </div>
+
+                <div id="student-directory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- 由 JS 動態渲染學員卡片 -->
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider max-w-5xl mx-auto"></div>
+
+        <!-- 6. 魔法美食與學院環境 (Magical Dining & Campus Environment) -->
+        <section id="campus-life" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-gold-400 font-display text-xs tracking-widest uppercase">Dining & Environment</span>
+                <h2 class="font-serif font-bold text-3xl sm:text-4xl text-parchment-100 mt-2 mb-4">魔法美食與學院環境</h2>
+                <p class="text-parchment-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                    訓練再辛苦，回到大餐廳與溫馨交誼廳，總有一杯溫熱的奶油啤酒和壁爐火光等著你。
+                </p>
+            </div>
+
+            <!-- 魔法美食 -->
+            <div class="mb-14">
+                <h3 class="font-serif font-bold text-2xl text-gold-300 mb-6 flex items-center gap-2.5">
+                    <i data-lucide="utensils" class="w-6 h-6"></i> 警大分部大餐廳・特色魔法美食
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="dining-grid">
+                    <!-- 由 JS 渲染 -->
+                </div>
+            </div>
+
+            <!-- 學院環境 -->
+            <div>
+                <h3 class="font-serif font-bold text-2xl text-gold-300 mb-6 flex items-center gap-2.5">
+                    <i data-lucide="flame" class="w-6 h-6"></i> 溫暖奇幻・學院專屬空間
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="environment-grid">
+                    <!-- 由 JS 渲染 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 魔法生物圖鑑 (Magical Creatures - 9 種) -->
+        <section id="creatures" class="py-20 px-4 sm:px-6 lg:px-8 bg-midnight-950/60 border-y border-gold-500/20">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-gold-400 font-display text-xs tracking-widest uppercase">Magical Creatures Bestiary</span>
+                    <h2 class="font-serif font-bold text-3xl sm:text-4xl text-parchment-100 mt-2 mb-4">魔法生物圖鑑（9 種）</h2>
+                    <p class="text-parchment-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                        這些可愛又非凡的夥伴不僅與學員們一同生活，也在上方「個人頭貼創造器」中開放選擇作為專屬頭貼喔！
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="creatures-grid">
+                    <!-- 由 JS 渲染 9 種魔法生物 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. 互動式地圖導覽 (連結中央警察大學各棟樓) -->
+        <section id="map-guide" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center mb-14">
+                <span class="text-gold-400 font-display text-xs tracking-widest uppercase">Interactive Campus Map</span>
+                <h2 class="font-serif font-bold text-3xl sm:text-4xl text-parchment-100 mt-2 mb-4">警大分部・互動式地圖導覽</h2>
+                <p class="text-parchment-200/80 max-w-2xl mx-auto text-sm sm:text-base">
+                    點擊下方中央警察大學各棟建築，揭開它們在魔法世界中的神秘對應功能！
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- 建築按鈕網格 -->
+                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3.5" id="map-buildings-grid">
+                    <!-- 由 JS 渲染 9 棟建築 -->
+                </div>
+
+                <!-- 建築詳情卡片 -->
+                <div class="lg:col-span-5">
+                    <div id="map-detail-card" class="magic-card rounded-2xl p-7 sticky top-28">
+                        <div class="flex items-center gap-4 mb-5">
+                            <div id="map-detail-icon" class="w-16 h-16 rounded-2xl bg-burgundy-800 border-2 border-gold-400 flex items-center justify-center text-3xl shadow-lg shrink-0">
+                                🏰
+                            </div>
+                            <div>
+                                <div id="map-detail-cpu" class="text-xs text-gold-400 font-bold tracking-wider uppercase mb-1">研究大樓</div>
+                                <h3 id="map-detail-title" class="font-serif font-bold text-xl text-parchment-100">魔法研究與魔藥實驗塔</h3>
+                            </div>
+                        </div>
+                        <p id="map-detail-desc" class="text-parchment-200/90 text-sm sm:text-base leading-relaxed mb-5">
+                            刑事鑑識與魔藥毒理分析中心。配備最先進的咒語殘留掃描儀與恆溫大釜，是防禦與鑑識系學員最常徹夜鑽研的地方。
+                        </p>
+                        <div class="bg-midnight-900/80 border border-gold-500/25 rounded-xl p-4 flex items-center justify-between text-xs text-parchment-200/80">
+                            <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-gold-400"></i> 中央警察大學校內區域</span>
+                            <span id="map-detail-tag" class="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-300 font-medium">開放學員通行</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 9. 頁尾 (Footer) -->
+    <footer class="bg-midnight-950 border-t border-gold-500/30 pt-14 pb-10 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
+                <!-- 品牌介紹 -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-burgundy-800 border border-gold-400 flex items-center justify-center">
+                            <i data-lucide="shield" class="w-5 h-5 text-gold-300"></i>
+                        </div>
+                        <div>
+                            <div class="font-serif font-bold text-parchment-100">哈利波特魔法學院警大分部</div>
+                            <div class="font-display text-[10px] text-gold-400 tracking-widest">HOGWARTS • CPU BRANCH</div>
+                        </div>
+                    </div>
+                    <p class="text-parchment-200/70 text-sm leading-relaxed">
+                        以誠為本，以魔力守護正義。結合中央警察大學的榮譽傳統與霍格華茲的溫暖奇幻精神，陪伴每位學員成長為獨當一面的正氣師。
+                    </p>
+                </div>
+
+                <!-- 聯絡方式 -->
+                <div>
+                    <h4 class="font-serif font-bold text-gold-300 mb-4">聯絡方式</h4>
+                    <ul class="space-y-2.5 text-sm text-parchment-200/80">
+                        <li class="flex items-start gap-2.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-gold-400 mt-0.5 shrink-0"></i>
+                            <span>桃園市龜山區樹人路 56 號</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i data-lucide="phone" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                            <a href="tel:03-328-2321" class="hover:text-gold-300 transition">03-328-2321</a>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i data-lucide="mail" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                            <a href="mailto:hogwarts-cpu@example.com" class="hover:text-gold-300 transition">hogwarts-cpu@example.com</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 官方連結與社群 -->
+                <div>
+                    <h4 class="font-serif font-bold text-gold-300 mb-4">官方連結與社群</h4>
+                    <div class="mb-4">
+                        <a href="https://www.cpu.edu.tw/" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-burgundy-800 hover:bg-burgundy-700 border border-gold-400/60 text-parchment-100 text-sm font-medium transition">
+                            <i data-lucide="external-link" class="w-4 h-4 text-gold-300"></i>
+                            中央警察大學官方網站
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+                           class="w-10 h-10 rounded-full bg-midnight-800 hover:bg-burgundy-800 border border-gold-500/40 flex items-center justify-center text-gold-300 transition">
+                            <i data-lucide="facebook" class="w-4 h-4"></i>
+                        </a>
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                           class="w-10 h-10 rounded-full bg-midnight-800 hover:bg-burgundy-800 border border-gold-500/40 flex items-center justify-center text-gold-300 transition">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </a>
+                        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"
+                           class="w-10 h-10 rounded-full bg-midnight-800 hover:bg-burgundy-800 border border-gold-500/40 flex items-center justify-center text-gold-300 transition">
+                            <i data-lucide="youtube" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gold-divider mb-6 opacity-50"></div>
+            <p class="text-center text-xs text-parchment-200/50">
+                © 2026 哈利波特魔法學院警大分部 Hogwarts CPU Branch. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 核心邏輯 -->
+    <script>
+        // 初始化 Lucide 圖示
+        lucide.createIcons();
+
+        // ===========================
+        // 資料定義 (Data Definitions)
+        // ===========================
+
+        // 1. 四大科系資料
+        const departments = [
+            {
+                id: 'defense',
+                name: '黑魔法防禦與刑事鑑識系',
+                eng: 'Department of Defense & Forensic Magic',
+                shortName: '防禦與鑑識',
+                instructor: 'Prof. Alistair Vance',
+                icon: 'shield-alert',
+                colorClass: 'from-burgundy-800 to-midnight-800',
+                badgeColor: 'bg-burgundy-800/90 text-gold-300 border-gold-400/50',
+                courses: ['魔藥毒理分析', '咒語殘留痕跡鑑識', '防禦性決鬥實務', '黑魔法犯罪心理'],
+                desc: '專精於揭開黑暗咒語的真相，結合冷靜的科學鑑識與溫暖堅定的守護之心，成為最可靠的前線盾牌。'
+            },
+            {
+                id: 'law',
+                name: '魔法法規與行政執法系',
+                eng: 'Department of Magical Law & Administration',
+                shortName: '法規與行政',
+                instructor: 'Prof. Evelyn Sterling',
+                icon: 'scale',
+                colorClass: 'from-midnight-800 to-midnight-900',
+                badgeColor: 'bg-midnight-700 text-gold-300 border-gold-400/50',
+                courses: ['魔法部行政程序法', '國際保密法規', '正氣師執法倫理', '契約魔法與訴訟'],
+                desc: '以公正與智慧維繫魔法與麻瓜世界的和平秩序，培養具備高度同理心與邏輯思維的執法領袖。'
+            },
+            {
+                id: 'rescue',
+                name: '幻影移行與消防救災系',
+                eng: 'Department of Apparition & Disaster Rescue',
+                shortName: '幻影與救災',
+                instructor: 'Prof. Julian Mercer',
+                icon: 'flame',
+                colorClass: 'from-amber-900/70 to-burgundy-900',
+                badgeColor: 'bg-amber-900/80 text-gold-300 border-gold-400/50',
+                courses: ['精準消影術', '龍火與水系滅火咒', '緊急療癒與防護罩', '大規模災害救援'],
+                desc: '在危機最前線瞬間現影，用強大的防護與溫暖的療癒力量守護每一條珍貴的生命。'
+            },
+            {
+                id: 'beasts',
+                name: '奇獸偵蒐與情報通訊系',
+                eng: 'Department of Magical Beasts & Intelligence',
+                shortName: '奇獸與情報',
+                instructor: 'Prof. Clara Hawthorne',
+                icon: 'feather',
+                colorClass: 'from-emerald-950 to-midnight-800',
+                badgeColor: 'bg-emerald-900/80 text-gold-300 border-gold-400/50',
+                courses: ['奇獸追蹤與協作', '貓頭鷹加密通訊', '護法傳訊術', '變形術偽裝偵查'],
+                desc: '善於傾聽奇獸的聲音並精通隱秘通訊，以敏銳直覺與溫柔力量掌握關鍵情報。'
+            }
+        ];
+
+        // 2. 9 種魔法生物資料
+        const creatures = [
+            { id: 'niffler', emoji: '🦫', name: '玻璃獸', eng: 'Niffler', habitat: '地底巢穴 / 鑑識科證物室', trait: '閃亮物品偵測', desc: '毛茸茸又圓滾滾的小傢伙，對任何閃亮的金幣與證物毫無抵抗力，常不小心幫學員找回遺失的徽章。' },
+            { id: 'bowtruckle', emoji: '🌱', name: '木精', eng: 'Bowtruckle', habitat: '校內老榕樹與樹籬', trait: '開鎖與精密偵查', desc: '害羞又忠誠的樹枝小精靈，最愛待在教官口袋裡，擅長用細長手指解開各式複雜的魔法鎖。' },
+            { id: 'phoenix', emoji: '🐦‍🔥', name: '鳳凰', eng: 'Phoenix', habitat: '校長室高塔', trait: '浴火重生與療癒之淚', desc: '擁有溫暖歌聲與金色羽翼的神聖奇獸，能激勵士氣並以眼淚治癒各種傷痛，象徵永不熄滅的希望。' },
+            { id: 'hippogriff', emoji: '🦅', name: '鷹馬', eng: 'Hippogriff', habitat: '空中掃帚訓練場邊', trait: '高空巡邏與禮儀', desc: '驕傲而帥氣的半馬半鷹生物，只要你誠心鞠躬致敬，牠就會成為你最忠實的空中巡邏夥伴。' },
+            { id: 'occamy', emoji: '🐍', name: '兩腳蛇', eng: 'Occamy', habitat: '恆溫奇獸溫室', trait: '自由伸縮與守護', desc: '擁有寶石般羽毛與雙翼的蛇形生物，能隨空間大小自由伸縮，是情報室最受歡迎的神秘守護者。' },
+            { id: 'demiguise', emoji: '🐵', name: '幻影猿', eng: 'Demiguise', habitat: '靜謐林間', trait: '隱形與預知未來', desc: '性情溫馴且披著銀白長毛，能在危急時刻隱身並預見未來片段，是潛行偵查課程的超級助教。' },
+            { id: 'thunderbird', emoji: '⚡', name: '雷鳥', eng: 'Thunderbird', habitat: '高塔雲端', trait: '感應危險與呼風喚雨', desc: '能提前感應到黑魔法與暴風雨的壯麗神鳥，揮動雙翼即可劃破天際，為警大分部帶來預警。' },
+            { id: 'mooncalf', emoji: '🦙', name: '拜月獸', eng: 'Mooncalf', habitat: '操場草坪', trait: '滿月舞步與銀色光輝', desc: '只在滿月夜晚出來跳舞的可愛生物，大大的圓眼睛讓人一秒融化，是學員夜晚散步時的療癒系夥伴。' },
+            { id: 'puffskein', emoji: '🧶', name: '胖球', eng: 'Puffskein', habitat: '各學院交誼廳沙發', trait: '溫暖抱枕與咕嚕聲', desc: '像一顆軟綿綿的奶黃色毛球，最愛被摸下巴並發出溫暖的咕嚕聲，是期末考周的最佳紓壓小物！' }
+        ];
+
+        // 3. 頭貼選項 (男巫、女巫 + 9 種魔法生物)
+        const avatarOptions = [
+            { id: 'wizard', emoji: '🧙‍♂️', label: '男巫 (Male Wizard)' },
+            { id: 'witch', emoji: '🧙‍♀️', label: '女巫 (Female Witch)' },
+            ...creatures.map(c => ({ id: c.id, emoji: c.emoji, label: `${c.name} (${c.eng})` }))
+        ];
+
+        // 4. 頭貼背景色選項
+        const avatarBgColors = [
+            { id: 'midnight', name: '深藍', class: 'bg-midnight-800' },
+            { id: 'burgundy', name: '暗紅', class: 'bg-burgundy-800' },
+            { id: 'gold', name: '暖金', class: 'bg-amber-700' },
+            { id: 'forest', name: '森林綠', class: 'bg-emerald-900' }
+        ];
+
+        // 5. 分類帽題目
+        const quizQuestions = [
+            {
+                q: '當你在校園巡邏時，突然發現有黑巫師闖入並施放煙霧咒，你的第一反應是？',
+                options: [
+                    { text: '立刻舉起魔杖分析咒語痕跡，防禦並鎖定對方位置。', dept: 'defense' },
+                    { text: '冷靜判斷狀況，依據魔法執法程序呼叫支援並確保周邊安全。', dept: 'law' },
+                    { text: '瞬間消影術切入火場，先將受困的同學護送至安全地帶！', dept: 'rescue' },
+                    { text: '派出貓頭鷹與護法傳訊，並藉助奇獸夥伴追蹤敵人去向。', dept: 'beasts' }
+                ]
+            },
+            {
+                q: '在警大分部眾多課程中，你最期待修習哪一門？',
+                options: [
+                    { text: '魔藥毒理分析與防禦性決鬥實務', dept: 'defense' },
+                    { text: '正氣師執法倫理與契約魔法訴訟', dept: 'law' },
+                    { text: '龍火水系滅火咒與緊急療癒術', dept: 'rescue' },
+                    { text: '奇獸追蹤協作與變形術偽裝偵查', dept: 'beasts' }
+                ]
+            },
+            {
+                q: '面對一個極度棘手的案件，是什麼信念支撐你走下去？',
+                options: [
+                    { text: '真相只有一個，任何黑暗痕跡都無法逃過我的雙眼。', dept: 'defense' },
+                    { text: '唯有堅守公平與正義的準則，才能真正守護每一個人。', dept: 'law' },
+                    { text: '只要還能救出一個人，我就有勇氣面對一切烈焰與危險。', dept: 'rescue' },
+                    { text: '傾聽萬物細微的聲音，總能在迷霧中找到最溫暖的線索。', dept: 'beasts' }
+                ]
+            }
+        ];
+
+        // 6. 帥氣英美劇英文名字庫
+        const coolFirstNames = ['Sebastian', 'Bellamy', 'Eleanor', 'Damon', 'Freya', 'Cassian', 'Nathaniel', 'Vivienne', 'Julian', 'Seraphina', 'Alistair', 'Ophelia', 'Gideon', 'Evangeline', 'Lucian', 'Cressida'];
+        const coolLastNames = ['Sterling', 'Vance', 'Cole', 'Hale', 'Brooks', 'Kensington', 'Mercer', 'Hawthorne', 'Ashford', 'Blackwood', 'Whitaker', 'Sinclair', 'Montgomery', 'Thorne'];
+
+        // 7. 預設 6 位範例學員
+        const defaultStudents = [
+            { id: 's1', name: 'Damon Sterling', dept: 'defense', motto: '「真相藏在每一道殘留的咒語微光裡。」', avatarId: 'wizard', bgClass: 'bg-burgundy-800', border: 'solid' },
+            { id: 's2', name: 'Seraphina Cole', dept: 'law', motto: '「以溫暖的心守護法規，讓正義溫柔而堅定。」', avatarId: 'witch', bgClass: 'bg-midnight-800', border: 'double' },
+            { id: 's3', name: 'Bellamy Hale', dept: 'rescue', motto: '「只要有我在，誰都別想在火焰中掉隊！」', avatarId: 'phoenix', bgClass: 'bg-amber-700', border: 'solid' },
+            { id: 's4', name: 'Ophelia Vance', dept: 'beasts', motto: '「玻璃獸今天又幫我撿回一支失蹤的魔杖了～」', avatarId: 'niffler', bgClass: 'bg-emerald-900', border: 'dashed' },
+            { id: 's5', name: 'Cassian Brooks', dept: 'defense', motto: '「保持冷靜、舉起魔杖，護法永遠與你同行。」', avatarId: 'thunderbird', bgClass: 'bg-midnight-800', border: 'solid' },
+            { id: 's6', name: 'Freya Kensington', dept: 'beasts', motto: '「累的時候就來交誼廳抱抱胖球吧！」', avatarId: 'puffskein', bgClass: 'bg-burgundy-800', border: 'double' }
+        ];
+
+        // 8. 魔法美食資料
+        const diningItems = [
+            { emoji: '🍺', name: '奶油啤酒冰沙', tag: '人氣必點', desc: '綿密焦糖奶霜搭配冰涼麥芽氣泡，是結束決鬥課後最暢快的溫暖獎賞。' },
+            { emoji: '🥧', name: '警大晨曦南瓜餡餅', tag: '早餐限定', desc: '金黃酥脆的派皮包裹肉桂香南瓜泥，一口咬下滿滿的幸福感與早晨活力。' },
+            { emoji: '☕', name: '正氣師特調提神熱可可', tag: '夜讀良伴', desc: '撒上微量星光肉桂與烤棉花糖，濃郁可可能瞬間驅散夜晚值勤的寒意。' },
+            { emoji: '🥩', name: '星光蜂蜜烤肉排', tag: '主廚招牌', desc: '以龍焰微炙並刷上蜂蜜迷迭香醬汁，鮮嫩多汁，是補充魔力的最佳能量餐。' },
+            { emoji: '🍋', name: '會發光的檸檬雪寶', tag: '奇幻甜點', desc: '酸甜清爽的檸檬冰沙在微光中閃爍金色細芒，帶來像施展開心咒般的輕盈心情。' },
+            { emoji: '🥐', name: '貓頭鷹送信可頌', tag: '每日現烤', desc: '外酥內軟的奶油可頌，附上可食用的糖紙小信封，寫滿教官給你的今日鼓勵。' }
+        ];
+
+        // 9. 學院環境資料
+        const envItems = [
+            { icon: 'sparkles', name: '午夜藍星空大禮堂', desc: '抬頭就能看見與龜山夜空同步的璀璨星河與漂浮蠟燭，盛大又溫暖。' },
+            { icon: 'flame', name: '壁爐暖光交誼廳', desc: '深紅絲絨沙發與永不熄滅的溫暖爐火，最適合和室友分享熱可可夜談。' },
+            { icon: 'book-open', name: '隱形墨水溫書室', desc: '安靜沉穩的木質長桌與柔黃檯燈，每一頁筆記都能安心專注地閱讀。' },
+            { icon: 'wind', name: '空中掃帚訓練場', desc: '迎著微風在寬闊草坪上方翱翔，享受自由帥氣的飛行與團隊演練。' }
+        ];
+
+        // 10. 地圖建築資料 (中央警察大學 9 棟建築)
+        const buildings = [
+            { id: 'research', icon: '⚗️', cpuName: '研究大樓', magicName: '魔法研究與魔藥實驗塔', tag: '鑑識與魔藥', desc: '刑事鑑識與魔藥毒理分析中心。配備最先進的咒語殘留掃描儀與恆溫大釜，是防禦與鑑識系學員最常徹夜鑽研的地方。' },
+            { id: 'teaching', icon: '📜', cpuName: '教學大樓', magicName: '霍格華茲大講堂', tag: '理論與法規', desc: '各系魔法理論、魔法部行政程序法與國際保密法規的授課處，走廊上掛滿歷代傑出正氣師的溫暖微笑畫像。' },
+            { id: 'skills', icon: '⚔️', cpuName: '警技館', magicName: '決鬥俱樂部與防護訓練場', tag: '實戰訓練', desc: '黑魔法防禦、柔道與實戰訓練基地。軟墊與防護結界齊全，讓學員能安全又帥氣地切磋防禦性決鬥。' },
+            { id: 'hall', icon: '🍽️', cpuName: '大禮堂／活動中心', magicName: '分類帽大餐廳', tag: '儀式與美食', desc: '舉行分類帽儀式與享用魔法美食之地！每當重大慶典來臨，這裡總是充滿奶油啤酒香與溫暖笑聲。' },
+            { id: 'library', icon: '📚', cpuName: '圖書館', magicName: '禁書區與魔法檔案館', tag: '知識寶庫', desc: '收藏歷年正氣師案例與古老魔法捲軸，靜謐的書香空間裡偶爾能看見溫馴的貓頭鷹靜靜打盹。' },
+            { id: 'admin', icon: '🏛️', cpuName: '行政大樓', magicName: '校長室與魔法部聯絡處', tag: '行政中樞', desc: '院長辦公室與對外通訊中樞，負責協調警政與魔法部的大小事務，並守護學院的安全結界。' },
+            { id: 'dorm', icon: '🛏️', cpuName: '學生宿舍', magicName: '四學院溫馨塔樓', tag: '學員家園', desc: '學員休憩、交流與壁爐夜談的溫暖家園，每個樓層都有軟綿綿的胖球陪伴大家度過每一天。' },
+            { id: 'shooting', icon: '✨', cpuName: '射擊館', magicName: '魔杖精準度訓練場', tag: '射擊與施咒', desc: '咒語準確度與反應速度實測空間。結合精密感應標的，幫助每位未來正氣師練就百發百中的施法實力。' },
+            { id: 'field', icon: '🧹', cpuName: '操場', magicName: '魁地奇與幻影移行場', tag: '飛行與戶外', desc: '飛行訓練、幻影移行實作與戶外集合場地，也是滿月夜晚拜月獸偶爾出來跳舞的可愛秘密基地。' }
+        ];
+
+        // ===========================
+        // 狀態管理 (State Management)
+        // ===========================
+        let selectedAvatarId = 'wizard';
+        let selectedBgClass = 'bg-midnight-800';
+        let currentFilter = 'all';
+        let quizIndex = 0;
+        let quizScores = { defense: 0, law: 0, rescue: 0, beasts: 0 };
+        let lastSortedDept = 'defense';
+
+        // 從 localStorage 讀取或初始化學員資料
+        function loadStudents() {
+            const saved = localStorage.getItem('hogwarts_cpu_students');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                } catch (e) {}
+            }
+            localStorage.setItem('hogwarts_cpu_students', JSON.stringify(defaultStudents));
+            return defaultStudents;
+        }
+
+        let students = loadStudents();
+
+        // ===========================
+        // 提示訊息 (Toast)
+        // ===========================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3200);
+        }
+
+        // ===========================
+        // 渲染各區塊函式 (Renderers)
+        // ===========================
+        function renderDepartments() {
+            const grid = document.getElementById('departments-grid');
+            grid.innerHTML = departments.map(d => `
+                <article class="magic-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${d.colorClass} border border-gold-400/60 flex items-center justify-center shrink-0 shadow-md">
+                                <i data-lucide="${d.icon}" class="w-7 h-7 text-gold-300"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif font-bold text-lg sm:text-xl text-parchment-100 leading-snug">${d.name}</h3>
+                                <p class="font-display text-[11px] text-gold-400/85 tracking-wider mt-0.5">${d.eng}</p>
+                            </div>
+                        </div>
+                        <p class="text-parchment-200/85 text-sm leading-relaxed mb-5">${d.desc}</p>
+                        <div class="mb-5">
+                            <div class="text-xs font-bold text-gold-300 mb-2 flex items-center gap-1.5">
+                                <i data-lucide="book-marked" class="w-3.5 h-3.5"></i> 核心課程安排
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                ${d.courses.map(c => `<span class="px-3 py-1 rounded-lg bg-midnight-900/90 border border-gold-500/30 text-parchment-100 text-xs">${c}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-gold-500/20 flex items-center justify-between">
+                        <span class="text-xs text-parchment-200/70">系主任教官</span>
+                        <span class="font-display font-semibold text-sm text-gold-300">${d.instructor}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function renderAvatarCreator() {
+            const container = document.getElementById('avatar-options');
+            container.innerHTML = avatarOptions.map(opt => `
+                <button type="button" onclick="selectAvatar('${opt.id}')" title="${opt.label}"
+                    data-avatar-id="${opt.id}"
+                    class="avatar-opt-btn p-2.5 rounded-xl text-2xl bg-midnight-900 border ${opt.id === selectedAvatarId ? 'border-gold-400 ring-2 ring-gold-400/50 scale-105' : 'border-gold-500/25 hover:border-gold-400/70'} transition flex items-center justify-center">
+                    ${opt.emoji}
+                </button>
+            `).join('');
+
+            const bgContainer = document.getElementById('bg-color-options');
+            bgContainer.innerHTML = avatarBgColors.map(bg => `
+                <button type="button" onclick="selectBgColor('${bg.class}')" title="${bg.name}"
+                    data-bg-class="${bg.class}"
+                    class="bg-opt-btn w-8 h-8 rounded-full ${bg.class} border-2 ${bg.class === selectedBgClass ? 'border-gold-300 scale-110' : 'border-parchment-200/30'} transition">
+                </button>
+            `).join('');
+        }
+
+        function selectAvatar(id) {
+            selectedAvatarId = id;
+            document.querySelectorAll('.avatar-opt-btn').forEach(btn => {
+                if (btn.dataset.avatarId === id) {
+                    btn.className = 'avatar-opt-btn p-2.5 rounded-xl text-2xl bg-midnight-900 border border-gold-400 ring-2 ring-gold-400/50 scale-105 transition flex items-center justify-center';
+                } else {
+                    btn.className = 'avatar-opt-btn p-2.5 rounded-xl text-2xl bg-midnight-900 border border-gold-500/25 hover:border-gold-400/70 transition flex items-center justify-center';
+                }
+            });
+            updateAvatarPreview();
+        }
+
+        function selectBgColor(bgClass) {
+            selectedBgClass = bgClass;
+            document.querySelectorAll('.bg-opt-btn').forEach(btn => {
+                if (btn.dataset.bgClass === bgClass) {
+                    btn.classList.add('border-gold-300', 'scale-110');
+                    btn.classList.remove('border-parchment-200/30');
+                } else {
+                    btn.classList.remove('border-gold-300', 'scale-110');
+                    btn.classList.add('border-parchment-200/30');
+                }
+            });
+            updateAvatarPreview();
+        }
+
+        function updateAvatarPreview() {
+            const frame = document.getElementById('avatar-preview-frame');
+            const label = document.getElementById('avatar-preview-label');
+            const borderStyle = document.getElementById('avatar-border-style').value;
+            const opt = avatarOptions.find(o => o.id === selectedAvatarId) || avatarOptions[0];
+
+            frame.textContent = opt.emoji;
+            label.textContent = opt.label;
+            frame.className = `w-36 h-36 sm:w-40 sm:h-40 rounded-full flex items-center justify-center text-6xl sm:text-7xl shadow-2xl border-4 border-gold-400 ${selectedBgClass} transition-all duration-300 mb-3 select-none`;
+            frame.style.borderStyle = borderStyle;
+        }
+
+        function renderStudentDirectory() {
+            const grid = document.getElementById('student-directory');
+            const filtered = currentFilter === 'all' ? students : students.filter(s => s.dept === currentFilter);
+            document.getElementById('student-count-badge').textContent = `${filtered.length} 位`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-parchment-200/60">這個科系目前還沒有學員報到，快來搶頭香吧！</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => {
+                const dept = departments.find(d => d.id === s.dept) || departments[0];
+                const avatar = avatarOptions.find(a => a.id === s.avatarId) || avatarOptions[0];
+                return `
+                    <div class="magic-card rounded-2xl p-5 flex items-start gap-4">
+                        <div class="w-16 h-16 rounded-full ${s.bgClass || 'bg-midnight-800'} border-2 border-gold-400 flex items-center justify-center text-3xl shrink-0 shadow-md" style="border-style: ${s.border || 'solid'};">
+                            ${avatar.emoji}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-display font-bold text-base text-parchment-100 truncate">${escapeHtml(s.name)}</h4>
+                            <span class="inline-block mt-1 mb-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${dept.badgeColor}">
+                                ${dept.shortName}
+                            </span>
+                            <p class="text-xs text-parchment-200/80 leading-relaxed line-clamp-2">
+                                ${escapeHtml(s.motto || '懷抱正義與勇氣，踏上魔法之旅！')}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function filterDirectory(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-gold-500 text-midnight-950 transition';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-midnight-800 text-parchment-200 border border-gold-500/30 hover:border-gold-400 transition';
+                }
+            });
+            renderStudentDirectory();
+        }
+
+        function generateCoolEnglishName() {
+            const first = coolFirstNames[Math.floor(Math.random() * coolFirstNames.length)];
+            const last = coolLastNames[Math.floor(Math.random() * coolLastNames.length)];
+            document.getElementById('student-name').value = `${first} ${last}`;
+            showToast(`已生成帥氣英文名：${first} ${last}`);
+        }
+
+        function registerStudent(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('student-name').value.trim();
+            const deptInput = document.getElementById('student-dept').value;
+            const mottoInput = document.getElementById('student-motto').value.trim();
+            const borderStyle = document.getElementById('avatar-border-style').value;
+
+            if (!nameInput) {
+                showToast('請填寫你的英文名字喔！');
+                return;
+            }
+            // 簡易提醒不可含中文
+            if (/[\u4e00-\u9fa5]/.test(nameInput)) {
+                showToast('學員名稱請使用英文名字喔！可點選「隨機生成英文名」。');
+                return;
+            }
+
+            const newStudent = {
+                id: 's_' + Date.now(),
+                name: nameInput,
+                dept: deptInput,
+                motto: mottoInput || '「以誠為本，以魔力守護正義。」',
+                avatarId: selectedAvatarId,
+                bgClass: selectedBgClass,
+                border: borderStyle
+            };
+
+            students.unshift(newStudent);
+            localStorage.setItem('hogwarts_cpu_students', JSON.stringify(students));
+
+            // 清空表單文字並重置篩選以顯示新學員
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-motto').value = '';
+            filterDirectory('all');
+            showToast(`歡迎加入，${newStudent.name}！已將你列入學院名錄。`);
+            document.getElementById('student-directory').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // ===========================
+        // 分類帽測驗邏輯
+        // ===========================
+        function startSortingQuiz() {
+            quizIndex = 0;
+            quizScores = { defense: 0, law: 0, rescue: 0, beasts: 0 };
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-thinking').classList.add('hidden');
+            document.getElementById('quiz-body').classList.remove('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const qObj = quizQuestions[quizIndex];
+            document.getElementById('quiz-step-label').textContent = `第 ${quizIndex + 1} 題 / 共 ${quizQuestions.length} 題`;
+            document.getElementById('quiz-progress').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = qObj.q;
+
+            document.getElementById('quiz-options').innerHTML = qObj.options.map((opt, idx) => `
+                <button type="button" onclick="answerQuiz('${opt.dept}')"
+                    class="w-full text-left p-4 rounded-xl bg-midnight-900/90 hover:bg-burgundy-800/60 border border-gold-500/30 hover:border-gold-400 text-parchment-100 text-sm sm:text-base transition flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-midnight-800 border border-gold-400/50 text-gold-300 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt.text}</span>
+                </button>
+            `).join('');
+        }
+
+        function answerQuiz(dept) {
+            quizScores[dept] += 1;
+            quizIndex++;
+            if (quizIndex < quizQuestions.length) {
+                renderQuizQuestion();
+            } else {
+                showQuizThinking();
+            }
+        }
+
+        function showQuizThinking() {
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('quiz-thinking').classList.remove('hidden');
+
+            const phrases = [
+                '「嗯……非常有趣，勇氣與智慧並存……」',
+                '「你內心有一股非常溫暖且堅定的力量……」',
+                '「我知道了！這個科系一定能讓你大放異彩！」'
+            ];
+            let pIdx = 0;
+            const interval = setInterval(() => {
+                pIdx = (pIdx + 1) % phrases.length;
+                document.getElementById('thinking-text').textContent = phrases[pIdx];
+            }, 800);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                revealQuizResult();
+            }, 2200);
+        }
+
+        function revealQuizResult() {
+            // 找出最高分科系
+            let bestDeptId = 'defense';
+            let maxScore = -1;
+            for (const [key, val] of Object.entries(quizScores)) {
+                if (val > maxScore) {
+                    maxScore = val;
+                    bestDeptId = key;
+                }
+            }
+            lastSortedDept = bestDeptId;
+            const dept = departments.find(d => d.id === bestDeptId);
+
+            document.getElementById('quiz-thinking').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+
+            document.getElementById('result-badge').className = `w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${dept.colorClass} flex items-center justify-center border-2 border-gold-400 shadow-xl mb-4`;
+            document.getElementById('result-badge').innerHTML = `<i data-lucide="${dept.icon}" class="w-10 h-10 text-gold-300"></i>`;
+            document.getElementById('result-dept-name').textContent = dept.name;
+            document.getElementById('result-instructor').textContent = `指導教官：${dept.instructor}`;
+            document.getElementById('result-message').textContent = `「恭喜你！${dept.desc}」`;
+            lucide.createIcons();
+        }
+
+        function applyResultToForm() {
+            document.getElementById('student-dept').value = lastSortedDept;
+            showToast('已將分類帽結果帶入學員註冊表單！');
+            document.getElementById('student-portal').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ===========================
+        // 渲染美食、環境、生物、地圖
+        // ===========================
+        function renderDiningAndEnv() {
+            document.getElementById('dining-grid').innerHTML = diningItems.map(item => `
+                <div class="magic-card rounded-2xl p-5 flex items-start gap-4">
+                    <div class="text-4xl shrink-0">${item.emoji}</div>
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2 mb-1">
+                            <h4 class="font-serif font-bold text-parchment-100">${item.name}</h4>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-burgundy-800 border border-gold-400/40 text-gold-300">${item.tag}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-parchment-200/80 leading-relaxed">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('environment-grid').innerHTML = envItems.map(env => `
+                <div class="magic-card rounded-2xl p-5 text-center">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-burgundy-800/80 border border-gold-400/50 flex items-center justify-center text-gold-300">
+                        <i data-lucide="${env.icon}" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-serif font-bold text-parchment-100 mb-2">${env.name}</h4>
+                    <p class="text-xs text-parchment-200/80 leading-relaxed">${env.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderCreatures() {
+            document.getElementById('creatures-grid').innerHTML = creatures.map(c => `
+                <div class="magic-card rounded-2xl p-6 flex flex-col">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-2xl bg-midnight-900 border border-gold-400/50 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+                            ${c.emoji}
+                        </div>
+                        <div>
+                            <h3 class="font-serif font-bold text-lg text-parchment-100">${c.name}</h3>
+                            <p class="font-display text-xs text-gold-400 tracking-wider">${c.eng}</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-parchment-200/85 leading-relaxed mb-4 flex-1">${c.desc}</p>
+                    <div class="pt-3 border-t border-gold-500/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-parchment-200/70">棲息：${c.habitat}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300">${c.trait}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMap() {
+            const grid = document.getElementById('map-buildings-grid');
+            grid.innerHTML = buildings.map((b, idx) => `
+                <button type="button" onclick="selectBuilding('${b.id}')" data-building-id="${b.id}"
+                    class="map-btn p-4 rounded-2xl border text-left transition flex flex-col items-start gap-2 ${idx === 0 ? 'bg-burgundy-800/90 border-gold-400 shadow-lg' : 'bg-midnight-800/85 border-gold-500/30 hover:border-gold-400/70'}">
+                    <span class="text-2xl">${b.icon}</span>
+                    <div>
+                        <div class="font-serif font-bold text-sm text-parchment-100">${b.cpuName}</div>
+                        <div class="text-[11px] text-gold-300/90 mt-0.5">${b.tag}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectBuilding(id) {
+            const b = buildings.find(item => item.id === id);
+            if (!b) return;
+
+            document.querySelectorAll('.map-btn').forEach(btn => {
+                if (btn.dataset.buildingId === id) {
+                    btn.className = 'map-btn p-4 rounded-2xl border text-left transition flex flex-col items-start gap-2 bg-burgundy-800/90 border-gold-400 shadow-lg';
+                } else {
+                    btn.className = 'map-btn p-4 rounded-2xl border text-left transition flex flex-col items-start gap-2 bg-midnight-800/85 border-gold-500/30 hover:border-gold-400/70';
+                }
+            });
+
+            document.getElementById('map-detail-icon').textContent = b.icon;
+            document.getElementById('map-detail-cpu').textContent = b.cpuName;
+            document.getElementById('map-detail-title').textContent = b.magicName;
+            document.getElementById('map-detail-desc').textContent = b.desc;
+            document.getElementById('map-detail-tag').textContent = b.tag;
+        }
+
+        // 手機版漢堡選單控制
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 頁面載入後初始化所有內容
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDepartments();
+            renderAvatarCreator();
+            updateAvatarPreview();
+            renderStudentDirectory();
+            renderDiningAndEnv();
+            renderCreatures();
+            renderMap();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
